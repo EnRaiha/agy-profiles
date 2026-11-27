@@ -123,6 +123,9 @@ _agy_link_shared() {
   if [ -d "$AGY_PRIMARY_HOME/.local/bin" ] && [ ! -e "$pdir/.local/bin" ] && [ ! -L "$pdir/.local/bin" ]; then
     ln -s "$AGY_PRIMARY_HOME/.local/bin" "$pdir/.local/bin"
   fi
+  if [ -d "$AGY_PRIMARY_HOME/.local/lib" ] && [ ! -e "$pdir/.local/lib" ] && [ ! -L "$pdir/.local/lib" ]; then
+    ln -s "$AGY_PRIMARY_HOME/.local/lib" "$pdir/.local/lib"
+  fi
 
   for item in "${_AGY_BASE_HOME[@]}"; do
     if [ -e "$AGY_PRIMARY_HOME/$item" ] && [ ! -e "$pdir/$item" ] && [ ! -L "$pdir/$item" ]; then
@@ -352,7 +355,10 @@ agy-profile() {
     XDG_RUNTIME_DIR="$rdir" \
     CARGO_HOME="${CARGO_HOME:-$AGY_PRIMARY_HOME/.cargo}" \
     RUSTUP_HOME="${RUSTUP_HOME:-$AGY_PRIMARY_HOME/.rustup}" \
-    PATH="$AGY_PRIMARY_HOME/.local/bin:$AGY_PRIMARY_HOME/.cargo/bin:$PATH" \
+    PYTHONUSERBASE="${PYTHONUSERBASE:-$AGY_PRIMARY_HOME/.local}" \
+    BUN_INSTALL="${BUN_INSTALL:-$AGY_PRIMARY_HOME/.bun}" \
+    GOPATH="${GOPATH:-$AGY_PRIMARY_HOME/go}" \
+    PATH="$AGY_PRIMARY_HOME/.local/bin:$AGY_PRIMARY_HOME/.cargo/bin:$AGY_PRIMARY_HOME/.bun/bin:$PATH" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=$sock" \
       "$agy_bin" "$@" || rc=$?
   else
@@ -362,7 +368,10 @@ agy-profile() {
     XDG_CACHE_HOME="$pdir/.cache" \
     CARGO_HOME="${CARGO_HOME:-$AGY_PRIMARY_HOME/.cargo}" \
     RUSTUP_HOME="${RUSTUP_HOME:-$AGY_PRIMARY_HOME/.rustup}" \
-    PATH="$AGY_PRIMARY_HOME/.local/bin:$AGY_PRIMARY_HOME/.cargo/bin:$PATH" \
+    PYTHONUSERBASE="${PYTHONUSERBASE:-$AGY_PRIMARY_HOME/.local}" \
+    BUN_INSTALL="${BUN_INSTALL:-$AGY_PRIMARY_HOME/.bun}" \
+    GOPATH="${GOPATH:-$AGY_PRIMARY_HOME/go}" \
+    PATH="$AGY_PRIMARY_HOME/.local/bin:$AGY_PRIMARY_HOME/.cargo/bin:$AGY_PRIMARY_HOME/.bun/bin:$PATH" \
       "$agy_bin" "$@" || rc=$?
   fi
   printf '\033]0;%s\007' "${SHELL##*/}"

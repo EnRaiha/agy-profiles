@@ -19,7 +19,7 @@ Antigravity CLI stores OAuth state in `~/.gemini/antigravity-cli/antigravity-oau
 | Mode | Linked from primary | Kept per profile |
 | --- | --- | --- |
 | `shared` | `GEMINI.md`, `skills`, `workflows`, `config`, `mcp_config.json`, `hooks.json`, `settings.json`, `~/.agents`, `~/.gitconfig`, `~/.ssh` | `antigravity-oauth-token`, `login.keyring`, `conversations`, `brain`, `conversation_summaries.db` |
-| `isolated` | `~/.gitconfig`, `~/.ssh`, `~/.local/bin` | All of `.gemini/`, keyring, and conversation history |
+| `isolated` | `~/.gitconfig`, `~/.ssh`, `~/.local/bin`, `~/.local/lib` | All of `.gemini/`, keyring, and conversation history |
 
 ## Install
 
