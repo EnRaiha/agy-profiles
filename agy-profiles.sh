@@ -31,11 +31,33 @@ _agy_valid_name() {
 
 _agy_list_subdirs() {
   [ -d "$1" ] || return 0
-  find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort
+  OGT_ENABLED=0 find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort
 }
 
 _agy_mkdir_private() {
   (umask 077 && mkdir -p "$@")
+}
+
+_agy_find_bin() {
+  if [ -n "${AGY_BIN:-}" ] && [ -f "$AGY_BIN" ] && [ -x "$AGY_BIN" ]; then
+    printf '%s\n' "$AGY_BIN"
+    return 0
+  fi
+  if [ -f "$AGY_PRIMARY_HOME/.local/bin/agy" ] && [ -x "$AGY_PRIMARY_HOME/.local/bin/agy" ]; then
+    printf '%s\n' "$AGY_PRIMARY_HOME/.local/bin/agy"
+    return 0
+  fi
+  local d
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    if [ -f "$d/agy" ] && [ -x "$d/agy" ]; then
+      printf '%s\n' "$d/agy"
+      return 0
+    fi
+  done <<EOF
+$(printf '%s\n' "${PATH:-}" | tr ':' '\n')
+EOF
+  return 1
 }
 
 # Resolve "shared" or "isolated" mode for a profile directory.
@@ -330,12 +352,10 @@ agy-profile() {
     return 1
   fi
 
-  local agy_bin="${AGY_BIN:-}"
+  local agy_bin=""
+  agy_bin="$(_agy_find_bin || true)"
   if [ -z "$agy_bin" ]; then
-    agy_bin="$(PATH="$AGY_PRIMARY_HOME/.local/bin:$PATH" command -v agy 2>/dev/null || true)"
-  fi
-  if [ -z "$agy_bin" ] || [ ! -x "$agy_bin" ]; then
-    echo "Binary lookup failed for '${agy_bin:-agy}': executable missing. Run agy-profile-setup-deps." >&2
+    echo "Binary lookup failed for '${AGY_BIN:-agy}': executable missing. Run agy-profile-setup-deps." >&2
     return 1
   fi
 
@@ -550,13 +570,14 @@ EOF
 }
 
 agy-profile-doctor() {
-  local missing=0
+  local missing=0 agy_bin=""
   echo "Primary HOME : $AGY_PRIMARY_HOME"
   echo "Profiles DIR : $AGY_PROFILES_DIR"
   echo "Runtime DIR  : $AGY_RUNTIME_DIR"
   echo "---"
-  if PATH="$AGY_PRIMARY_HOME/.local/bin:$PATH" command -v agy >/dev/null 2>&1; then
-    echo "[OK] agy"
+  agy_bin="$(_agy_find_bin || true)"
+  if [ -n "$agy_bin" ]; then
+    echo "[OK] agy ($agy_bin)"
   else
     echo "[MISSING] agy"
     missing=1
@@ -582,4 +603,7 @@ agy-profile-doctor() {
   agy-profile-ls
 }
 
-alias agp='agy-profile'
+unalias agp 2>/dev/null || true
+agp() {
+  agy-profile "$@"
+}

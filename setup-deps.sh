@@ -67,11 +67,25 @@ install_linux_packages() {
 }
 
 find_agy() {
-  if [ -n "${AGY_BIN:-}" ] && [ -x "$AGY_BIN" ]; then
+  if [ -n "${AGY_BIN:-}" ] && [ -f "$AGY_BIN" ] && [ -x "$AGY_BIN" ]; then
     printf '%s\n' "$AGY_BIN"
     return 0
   fi
-  PATH="$HOME/.local/bin:$PATH" command -v agy 2>/dev/null || return 1
+  if [ -f "$HOME/.local/bin/agy" ] && [ -x "$HOME/.local/bin/agy" ]; then
+    printf '%s\n' "$HOME/.local/bin/agy"
+    return 0
+  fi
+  local d
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    if [ -f "$d/agy" ] && [ -x "$d/agy" ]; then
+      printf '%s\n' "$d/agy"
+      return 0
+    fi
+  done <<EOF
+$(printf '%s\n' "${PATH:-}" | tr ':' '\n')
+EOF
+  return 1
 }
 
 missing=0
